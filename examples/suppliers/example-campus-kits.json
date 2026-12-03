@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schemas/kit-supplier.schema.json",
+  "kitSupplier": 1,
+  "identity": {
+    "name": "Sample Campus Kits",
+    "machineName": "kits.example.edu",
+    "description": "Brand-approved starting points for department, lab and course sites.",
+    "icon": "https://kits.example.edu/logo.svg",
+    "owner": "Sample Campus",
+    "author": null,
+    "url": "https://kits.example.edu/",
+    "source": null,
+    "terms": "https://kits.example.edu/terms",
+    "privacy": "https://kits.example.edu/privacy",
+    "plans": null
+  },
+  "capabilities": {
+    "buildsInBrowser": { "available": true },
+    "customCode": { "available": false },
+    "plugins": { "available": true },
+    "choices": { "available": true }
+  },
+  "cost": "free",
+  "kits": [
+    {
+      "id": "department",
+      "name": "Department site",
+      "description": "The campus brand theme, approved components and a starter outline. Asks for the department name and which sections to include.",
+      "icon": null,
+      "screenshot": "https://kits.example.edu/department.png",
+      "kind": "file",
+      "url": "https://kits.example.edu/packs/department-kit.zip",
+      "includes": {
+        "theme": "polaris-flex-theme",
+        "customCode": false,
+        "plugins": ["campus-brand"],
+        "choices": true
+      }
+    },
+    {
+      "id": "lab",
+      "name": "Research lab",
+      "kind": "file",
+      "url": "https://kits.example.edu/packs/lab-kit.zip",
+      "includes": { "theme": "clean-one", "customCode": false, "choices": true }
+    }
+  ]
+}

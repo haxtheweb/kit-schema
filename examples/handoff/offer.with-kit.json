@@ -1,0 +1,16 @@
+{
+  "protocol": "hax-handoff",
+  "version": 1,
+  "type": "offer",
+  "generator": {
+    "name": "The GeoCities Generator",
+    "url": "https://geocities-generator.net/"
+  },
+  "title": "Rick's Corner of the Web",
+  "format": "haxcms-zip",
+  "size": 482113,
+  "kit": {
+    "supplier": "https://geocities-generator.net/.well-known/kit-supplier",
+    "id": "homepage"
+  }
+}

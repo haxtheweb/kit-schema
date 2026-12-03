@@ -1,0 +1,6 @@
+{
+  "protocol": "hax-handoff",
+  "version": 1,
+  "type": "payload",
+  "data": "(the zip, as a Blob or ArrayBuffer)"
+}

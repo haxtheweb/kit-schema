@@ -1,0 +1,8 @@
+{
+  "protocol": "hax-handoff",
+  "version": 1,
+  "type": "result",
+  "ok": true,
+  "name": "x",
+  "error": "declined"
+}

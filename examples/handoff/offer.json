@@ -1,0 +1,12 @@
+{
+  "protocol": "hax-handoff",
+  "version": 1,
+  "type": "offer",
+  "generator": {
+    "name": "My generator",
+    "url": "https://generator.example.org/"
+  },
+  "title": "My homepage",
+  "format": "haxcms-zip",
+  "size": 482113
+}

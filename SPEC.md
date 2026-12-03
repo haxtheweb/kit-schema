@@ -1,0 +1,121 @@
+# Kit spec, version 1
+
+A **Kit** is a starting point for a HAX site: all the parts and the instructions, not yet assembled. A **Kit supplier** is whoever makes Kits: a generator service like the GeoCities Generator (https://geocities-generator.net/), or an organization handing out brand-approved starters. This spec is the contract between suppliers and a HAX Workbench (the site dashboard in Make at browser.hax.cloud, HAXcms desktop, HAXiam or any HAXcms install). It lets a Workbench show where a Kit comes from, what it can do and whether it's certified before anyone accepts it.
+
+The words **must**, **must not**, **should** and **may** are used as in RFC 2119.
+
+## Where Kits fit
+
+You pick a **Kit**, assemble it on your **Workbench**, **beam** copies wherever you need them, and **launch** when you want people to see it. Kits are where a site starts. Waypoints are where it goes, and they have their own spec: https://github.com/haxtheweb/waypoint-schema.
+
+"Kit" is the word people see for any starting point. A **pack** is the developer word for a file Kit, the same way "Waypoint" is.
+
+## Two kinds of Kit
+
+- **Hosted Kit.** A service with its own experience that builds the site itself, usually in the person's browser, and hands it to a Workbench with **Open in HAX** (below). The GeoCities Generator is a hosted Kit.
+- **File Kit.** A plugin of `kind: pack` that a Workbench installs: skeletons, the questions they ask (`choices`), and optionally a theme and plugins. The Workbench asks the questions itself and the backend's `createSite` fills in the answers. The pack and `choices` formats belong to the plugin spec (https://github.com/haxtheweb/haxcms-plugins, `schema/skeleton-choices.schema.json`), not this one.
+
+Both kinds are listed the same way, in a supplier definition.
+
+## The supplier definition
+
+A supplier serves one definition at `https://<supplier>/.well-known/kit-supplier`, validated by [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json), as `application/json` with `Access-Control-Allow-Origin: *`. Examples are in [`examples/suppliers/`](examples/suppliers/).
+
+| Field          | Required | What it holds                                                                                                                                                                                          |
+| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `kitSupplier`  | Yes      | The spec's major version, `1`.                                                                                                                                                                         |
+| `identity`     | Yes      | `name`, `machineName` (usually the domain), `owner`, and optionally `description`, `icon` (a square logo on the supplier's origin), `author`, `url`, `source` (its code), `terms`, `privacy`, `plans`. |
+| `capabilities` | Yes      | What its Kits can do. See below.                                                                                                                                                                       |
+| `cost`         | Yes      | `free`, `free-with-upgrades` or `paid`. Never a price.                                                                                                                                                 |
+| `kits`         | Yes      | The Kits it offers: `id`, `name`, `kind` (`hosted` or `file`), `url` (where to start, or where the pack downloads), `includes`, and optionally `description`, `icon`, `screenshot`.                    |
+
+### Capabilities
+
+Each capability is an object with `available`. A Workbench shows them as a row of icons wherever a Kit or its supplier appears.
+
+| Capability        | Meaning                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `buildsInBrowser` | Sites are made in the person's browser, and nothing they type is sent to a server.                          |
+| `customCode`      | Kits can carry the site's own JavaScript, such as a custom theme. A Workbench says so before accepting one. |
+| `plugins`         | Kits can ask HAX to enable plugins, named by id in `includes.plugins`.                                      |
+| `choices`         | Kits ask questions before the site is made.                                                                 |
+
+A Kit's `includes` says what that Kit actually uses: `theme` (a theme HAX ships, by element name, or `custom`), `customCode`, `plugins` and `choices`. A Kit **must not** use more than its supplier declares, and a `custom` theme is always custom code.
+
+## Open in HAX
+
+A hosted Kit hands the finished site to a Workbench tab with `postMessage`. Nothing passes through a server. This is the `hax-handoff` protocol, version 1, first shipped in https://github.com/haxtheweb/issues/issues/3405. Each message is validated by [`schemas/handoff-message.schema.json`](schemas/handoff-message.schema.json); examples are in [`examples/handoff/`](examples/handoff/).
+
+Every message is `{ "protocol": "hax-handoff", "version": 1, "type": …, … }`:
+
+| Type      | From               | Carries                                                                                            |
+| --------- | ------------------ | -------------------------------------------------------------------------------------------------- |
+| `ready`   | Workbench → opener | `versions: [1]`                                                                                    |
+| `offer`   | Kit                | `generator: { name, url }`, `title`, `format: "haxcms-zip"`, `size` in bytes, and optionally `kit` |
+| `consent` | Workbench          | `allowed: true` or `false`                                                                         |
+| `payload` | Kit                | `data`: the site zip as a Blob or ArrayBuffer                                                      |
+| `result`  | Workbench          | `ok: true` and `name`, or `ok: false` and `error`                                                  |
+
+`error` is one of `declined`, `too-large`, `not-a-zip`, `invalid-site`, `timeout`, `import-failed`. The sender's helper adds `popup-blocked` and `closed` locally.
+
+The site zip is what a HAXcms Download site gives: `site.json` (JSON Outline Schema), `pages/…` and `files/…`, and optionally the site's own theme in `custom/build/custom.es6.js`. Check it with the Workbench's own checker (`hax-site-check.js`, served beside `open-in-hax.js`) before offering it.
+
+### Saying which Kit a site came from
+
+An `offer` **may** carry `kit: { "supplier": "<address of the supplier definition>", "id": "<the Kit's id>" }`. With it, the Workbench fetches the supplier definition and shows, in the dialog that asks the person before anything is accepted: the supplier's logo and name, the Kit's name, its capability icons, its cost, and whether it is certified. Without `kit`, or when the definition can't be read, the Workbench shows only the sending site's address, as it always has.
+
+Rules for `kit`:
+
+- `kit.supplier` **must** be on the sender's own origin, the one the browser reports for the message. A Workbench ignores a `kit` that points anywhere else, so one site can't borrow another's name or logo.
+- The Workbench fetches the definition without credentials, with a short time limit and a size cap, and validates it before showing anything from it. The Kit `id` must be in its `kits`.
+- What the dialog shows from a definition is text and an image from the supplier's origin; nothing in it runs.
+
+### Rules a sender keeps
+
+- Post only to the Workbench's origin, never `"*"`.
+- Send the payload only after `consent` with `allowed: true`.
+- Make `size` the payload's real size or larger.
+- Don't set `Cross-Origin-Opener-Policy: same-origin` on the page that opens the Workbench; it cuts the link between the tabs.
+- If you say `buildsInBrowser`, keep it: send nothing people type anywhere except by their choice.
+
+### Rules a Workbench keeps
+
+- It asks the person first, naming the sender by the origin the browser reports, whatever the offer claims.
+- It takes messages only from the window that opened it and, after the offer, only from that origin. One handoff per tab.
+- It checks and sanitizes the site on import, like any other import, and refuses a payload larger than its offer.
+- It ignores unknown versions and types, and every wait has a time limit.
+
+## Trust
+
+A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.json)) is a signed list of Kit suppliers its publisher certifies. It uses the same format and signature as Waypoint trust lists (Ed25519 over RFC 8785 canonical JSON, see https://github.com/haxtheweb/waypoint-schema), and each HAX install chooses which lists it trusts.
+
+| Where the supplier is listed  | Shown as                                               |
+| ----------------------------- | ------------------------------------------------------ |
+| On the hax.cloud list         | Certified by hax.cloud                                 |
+| On an organization's list     | Certified for that organization's people               |
+| On no list the install trusts | Not certified: shown with its address, no extra limits |
+
+- An entry names the supplier's `machineName` and the address of its `definition`. Certification covers that origin: suppliers add Kits often, so an entry pins the definition's `sha256` only when the publisher wants to certify one exact version.
+- A Workbench **must** verify the signature with the key it was configured with for that list, and treat a list past its `expires` time as untrusted.
+- The hax.cloud list is approval-only. Anyone can run their own supplier, or their own list, and Kits from unlisted suppliers still work.
+
+`scripts/sign-trust-list.mjs` signs a list.
+
+## Security invariants
+
+- **The person decides.** Nothing from a Kit is imported until the person allows it in a dialog that names the sender's real origin.
+- **Custom code is announced.** A Kit with `customCode` is named as carrying its own code before it is accepted.
+- **Names can't be borrowed.** Supplier details are shown only from a definition on the sender's own origin.
+- **Nothing is imported as it arrived.** Every site goes through the Workbench's own import, which checks it against the HAX site schema and sanitizes it.
+- **File Kits run no code at install.** A pack is declarative; plugins it asks for are only the ones the Workbench already offers or the person approves.
+
+## Versioning
+
+`kitSupplier` and the handoff `version` are major versions. Within a major version, changes only add optional fields or new enum values (`kit` in `offer` is one); a Workbench **must** ignore what it doesn't recognize. A change that would break existing senders or definitions is a new major version.
+
+## Becoming a Kit supplier
+
+1. Build your Kit: a hosted service using Open in HAX (the `hax-site-generator` skill in https://github.com/haxtheweb/praw walks through one), or a pack.
+2. Serve a definition that validates against [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json) at `/.well-known/kit-supplier`, with a square logo.
+3. Send `kit` in your `offer` (the `kit` option of `openInHax`).
+4. To be certified, ask a list's publisher (hax.cloud, or your organization) to add you.

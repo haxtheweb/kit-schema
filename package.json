@@ -1,0 +1,25 @@
+{
+  "name": "@haxtheweb/kit-schema",
+  "version": "0.1.0",
+  "description": "Kit spec: JSON schemas and examples for Kit suppliers and the Open in HAX handoff",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haxtheweb/kit-schema.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/validate.mjs",
+    "lint": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "prettier": "^3.6.2"
+  }
+}

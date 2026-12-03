@@ -1,0 +1,54 @@
+# kit-schema
+
+The Kit spec, its JSON schemas and examples. A **Kit** is a starting point for a HAX site; a **Kit supplier** makes them, like the [GeoCities Generator](https://geocities-generator.net/). With this spec a supplier can tell HAX who it is, what its Kits do and where they're certified, so HAX can show that before anyone accepts a Kit.
+
+- **[SPEC.md](SPEC.md)**: the spec, version 1: hosted and file Kits, the supplier definition, capabilities, the Open in HAX handoff protocol and trust.
+- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier`, every handoff message, and trust lists.
+- **[examples/](examples/)**: the GeoCities Generator and a campus that hands out brand Kits, every handoff message, and a signed trust list.
+- **[tests/invalid/](tests/invalid/)**: definitions and messages that must be rejected.
+
+## The short version
+
+A supplier serves a definition at `/.well-known/kit-supplier` and names it when it hands a site to HAX:
+
+```js
+import { openInHax } from "https://browser.hax.cloud/open-in-hax.js";
+await openInHax({
+  getSite,
+  title: "My homepage",
+  generator: { name: "My generator", url: location.href },
+  kit: {
+    supplier: location.origin + "/.well-known/kit-supplier",
+    id: "homepage",
+  },
+});
+```
+
+HAX then shows the supplier's logo, name and Kit, and a row of capability icons, in the dialog that asks the person before anything is taken:
+
+| Icon              | Means                                                |
+| ----------------- | ---------------------------------------------------- |
+| Builds in browser | Nothing you type leaves your browser                 |
+| Custom code       | The site carries its own JavaScript (a custom theme) |
+| Plugins           | The Kit turns on plugins                             |
+| Asks questions    | You answer a few questions first                     |
+
+It also shows whether the supplier is certified by hax.cloud, by your organization, or not at all. Where sites go afterwards (GitHub, Surge, a campus host) is the Waypoint spec: https://github.com/haxtheweb/waypoint-schema.
+
+## Check a definition
+
+```bash
+npm install
+npm test
+```
+
+## Related
+
+- Open in HAX handoff: https://github.com/haxtheweb/issues/issues/3405
+- Kits replace templates; skeleton `choices`: https://github.com/haxtheweb/issues/issues/3434 and https://github.com/haxtheweb/haxcms-plugins
+- Kit suppliers and secure channels: https://github.com/haxtheweb/issues/issues/3449
+- Building a generator: the `hax-site-generator` skill in https://github.com/haxtheweb/praw
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schemas/kit-supplier.schema.json",
+  "kitSupplier": 1,
+  "identity": {
+    "name": "The GeoCities Generator",
+    "machineName": "geocities-generator.net",
+    "description": "Answer a few questions, pick a look, and get a 1990s style homepage that is a real HAXcms site.",
+    "icon": "https://geocities-generator.net/icon.svg",
+    "owner": "Rick Manelius",
+    "author": null,
+    "url": "https://geocities-generator.net/",
+    "source": "https://github.com/rickmanelius/geocities-haxcms",
+    "terms": null,
+    "privacy": null,
+    "plans": null
+  },
+  "capabilities": {
+    "buildsInBrowser": {
+      "available": true
+    },
+    "customCode": {
+      "available": false
+    },
+    "plugins": {
+      "available": false
+    },
+    "choices": {
+      "available": true
+    }
+  },
+  "cost": "free",
+  "kits": [
+    {
+      "id": "homepage",
+      "name": "1990s homepage",
+      "description": "A business card, blog, fan page, small business, band or resume site in one of six looks, with marquees and visitor counters to taste.",
+      "icon": "https://geocities-generator.net/icon.svg",
+      "screenshot": null,
+      "kind": "hosted",
+      "url": "https://geocities-generator.net/",
+      "includes": {
+        "theme": "custom",
+        "customCode": true,
+        "plugins": [],
+        "choices": true
+      }
+    }
+  ]
+}

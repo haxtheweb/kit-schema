@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/haxtheweb/kit-schema/main/schemas/kit-supplier.schema.json",
   "title": "Kit supplier definition",
-  "description": "Who a Kit supplier is, what its Kits can do, and the Kits it offers. Served at /.well-known/kit-supplier on the supplier's own origin. See SPEC.md.",
+  "description": "Who a Kit supplier is, what its Kits can do, and the Kits it offers. Served at /.well-known/kit-supplier.json on the supplier's own origin. See SPEC.md.",
   "type": "object",
   "required": ["kitSupplier", "identity", "capabilities", "cost", "kits"],
   "additionalProperties": false,

@@ -10,7 +10,7 @@
   "format": "haxcms-zip",
   "size": 482113,
   "kit": {
-    "supplier": "https://geocities-generator.net/.well-known/kit-supplier",
+    "supplier": "https://geocities-generator.net/.well-known/kit-supplier.json",
     "id": "homepage"
   }
 }

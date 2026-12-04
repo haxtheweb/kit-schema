@@ -2,10 +2,14 @@
 //
 // - every example under examples/ must be valid (examples/suppliers/ use
 //   kit-supplier, examples/handoff/ use handoff-message, examples/trust-lists/
-//   use trust-list; under tests/invalid/ a file's name before the first dot
-//   picks its schema);
+//   use trust-list, examples/lineage/ use lineage; under tests/invalid/ a
+//   file's name before the first dot picks its schema);
 // - supplier definitions also pass the rules a schema can't state: Kit ids
 //   are unique, and no Kit uses more than its supplier declares;
+// - lineage (on its own or in an offer) keeps its license rules: the first
+//   entry is the unmodified original, nothing follows a NoDerivatives
+//   version, and a ShareAlike version is followed only under the same
+//   license;
 // - trust lists must carry a good signature, and a pinned hash must match
 //   the example definition it names;
 // - every file under tests/invalid/ must be rejected.
@@ -77,6 +81,29 @@ function supplierRules(supplier) {
   return problems;
 }
 
+// what a lineage must also keep, beyond its schema (SPEC.md, Lineage)
+const noDerivatives = (id) => /(^|-)ND(-|$)/i.test(id);
+const shareAlike = (id) => /(^|-)SA(-|$)/i.test(id);
+function lineageRules(lineage) {
+  const problems = [];
+  if (lineage[0].modified) {
+    problems.push("/0 the first entry is the original, so modified is false");
+  }
+  for (let i = 1; i < lineage.length; i++) {
+    const before = lineage[i - 1].license.id;
+    const now = lineage[i].license.id;
+    if (noDerivatives(before)) {
+      problems.push(`/${i} follows ${before}, which allows no derivatives`);
+    }
+    if (shareAlike(before) && now !== before) {
+      problems.push(
+        `/${i} is ${now} but follows ${before}, which is ShareAlike`,
+      );
+    }
+  }
+  return problems;
+}
+
 function check(value, schemaName) {
   const id = schemas[schemaName];
   if (!id) {
@@ -93,6 +120,12 @@ function check(value, schemaName) {
   }
   if (schemaName === "kit-supplier") {
     return supplierRules(value);
+  }
+  if (schemaName === "lineage") {
+    return lineageRules(value);
+  }
+  if (schemaName === "handoff-message" && value.lineage) {
+    return lineageRules(value.lineage).map((problem) => `/lineage${problem}`);
   }
   if (schemaName === "trust-list") {
     let good = false;
@@ -124,6 +157,7 @@ const dirs = {
   "examples/suppliers": "kit-supplier",
   "examples/handoff": "handoff-message",
   "examples/trust-lists": "trust-list",
+  "examples/lineage": "lineage",
 };
 
 let failed = 0;

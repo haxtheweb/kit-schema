@@ -1,0 +1,9 @@
+[
+  {
+    "title": "t",
+    "source": "https://a.example/",
+    "author": { "name": "a" },
+    "modified": false,
+    "date": "2026-01-01"
+  }
+]

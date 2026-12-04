@@ -2,8 +2,8 @@
 
 The Kit spec, its JSON schemas and examples. A **Kit** is a starting point for a HAX site; a **Kit supplier** makes them, like the [GeoCities Generator](https://geocities-generator.net/). With this spec a supplier can tell HAX who it is, what its Kits do and where they're certified, so HAX can show that before anyone accepts a Kit.
 
-- **[SPEC.md](SPEC.md)**: the spec, version 1: hosted and file Kits, the supplier definition, capabilities, the Open in HAX handoff protocol and trust.
-- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier.json`, every handoff message, and trust lists.
+- **[SPEC.md](SPEC.md)**: the spec, version 1: hosted and file Kits, the supplier definition, capabilities, the Open in HAX handoff protocol, lineage for remixed sites, and trust.
+- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier.json`, every handoff message, lineage, and trust lists.
 - **[examples/](examples/)**: the GeoCities Generator and a campus that hands out brand Kits, every handoff message, and a signed trust list.
 - **[tests/invalid/](tests/invalid/)**: definitions and messages that must be rejected.
 
@@ -55,6 +55,7 @@ The package carries the schemas in `schemas/`, the examples in `examples/`, SPEC
 - Open in HAX handoff: https://github.com/haxtheweb/issues/issues/3405
 - Kits replace templates; skeleton `choices`: https://github.com/haxtheweb/issues/issues/3434 and https://github.com/haxtheweb/haxcms-plugins
 - Kit suppliers and secure channels: https://github.com/haxtheweb/issues/issues/3449
+- Remix a site as a Kit, with lineage and attribution: https://github.com/haxtheweb/issues/issues/2743
 - Building a generator: the `hax-site-generator` skill in https://github.com/haxtheweb/praw
 
 ## License

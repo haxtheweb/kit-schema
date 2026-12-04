@@ -48,15 +48,15 @@ A hosted Kit hands the finished site to a Workbench tab with `postMessage`. Noth
 
 Every message is `{ "protocol": "hax-handoff", "version": 1, "type": …, … }`:
 
-| Type      | From               | Carries                                                                                            |
-| --------- | ------------------ | -------------------------------------------------------------------------------------------------- |
-| `ready`   | Workbench → opener | `versions: [1]`                                                                                    |
-| `offer`   | Kit                | `generator: { name, url }`, `title`, `format: "haxcms-zip"`, `size` in bytes, and optionally `kit` |
-| `consent` | Workbench          | `allowed: true` or `false`                                                                         |
-| `payload` | Kit                | `data`: the site zip as a Blob or ArrayBuffer                                                      |
-| `result`  | Workbench          | `ok: true` and `name`, or `ok: false` and `error`                                                  |
+| Type      | From               | Carries                                                                                                          |
+| --------- | ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `ready`   | Workbench → opener | `versions: [1]`                                                                                                  |
+| `offer`   | Kit                | `generator: { name, url }`, `title`, `format: "haxcms-zip"`, `size` in bytes, and optionally `kit` and `lineage` |
+| `consent` | Workbench          | `allowed: true` or `false`                                                                                       |
+| `payload` | Kit                | `data`: the site zip as a Blob or ArrayBuffer                                                                    |
+| `result`  | Workbench          | `ok: true` and `name`, or `ok: false` and `error`                                                                |
 
-`error` is one of `declined`, `too-large`, `not-a-zip`, `invalid-site`, `timeout`, `import-failed`. The sender's helper adds `popup-blocked` and `closed` locally.
+`error` is one of `declined`, `too-large`, `not-a-zip`, `invalid-site`, `timeout`, `import-failed`, `license-forbids-remix`. The sender's helper adds `popup-blocked` and `closed` locally.
 
 The site zip is what a HAXcms Download site gives: `site.json` (JSON Outline Schema), `pages/…` and `files/…`, and optionally the site's own theme in `custom/build/custom.es6.js`. Check it with the Workbench's own checker (`hax-site-check.js`, served beside `open-in-hax.js`) before offering it.
 
@@ -85,6 +85,48 @@ Rules for `kit`:
 - It checks and sanitizes the site on import, like any other import, and refuses a payload larger than its offer.
 - It ignores unknown versions and types, and every wait has a time limit.
 
+## Lineage
+
+Any site can be offered as a Kit for others to remix, like a "Remix this site" button in its footer. A remix carries its **lineage**: where it came from, who made each version and under which license. That's what Creative Commons attribution asks for (title, author, source, license, and whether it was changed), so a Workbench can show it and credit it without anyone writing it by hand.
+
+A lineage is validated by [`schemas/lineage.schema.json`](schemas/lineage.schema.json); an example is in [`examples/lineage/`](examples/lineage/). It is a list of entries, oldest first, one for each published version the site was built on:
+
+| Field         | Required | What it holds                                                                   |
+| ------------- | -------- | ------------------------------------------------------------------------------- |
+| `title`       | Yes      | The title of that version.                                                      |
+| `source`      | Yes      | Where that version was published.                                               |
+| `author`      | Yes      | Who owns it and is credited: `name`, and optionally `url`.                      |
+| `license`     | Yes      | `id`, an SPDX identifier such as `CC-BY-SA-4.0`, and `url`, the license itself. |
+| `modified`    | Yes      | Whether it changed the version before it. `false` for the first entry.          |
+| `date`        | Yes      | When that version was offered.                                                  |
+| `assembledBy` | No       | Who made it into a Kit, when that isn't the author: `name`, optionally `url`.   |
+| `kit`         | No       | The Kit it was offered as, the same shape as `kit` in an `offer`.               |
+
+### Rules a lineage keeps
+
+- The first entry is the original, so its `modified` is `false`.
+- Nothing follows an entry whose license allows no derivatives (an `ND` license).
+- An entry that follows a ShareAlike (`SA`) license has the same license `id`.
+
+`npm test` checks these for every lineage in this repository.
+
+### Offering a site for remixing
+
+- A sender **may** put `lineage` in its `offer`. It is the lineage the site arrived with, if any, plus a last entry for the site being offered.
+- The last entry's `source` **must** be on the sender's own origin. A Workbench ignores a `lineage` whose last entry points anywhere else, the same way it ignores a borrowed `kit`.
+- A sender **should not** offer a site for remixing unless its license allows derivatives. A site with no license, or all rights reserved, isn't offered.
+
+### Rules a Workbench keeps for lineage
+
+- It shows the last entry's author and license in the dialog that asks the person, beside the sender's origin.
+- It refuses an offer whose lineage breaks a rule above, or whose last license allows no derivatives, with `license-forbids-remix`, before taking the payload.
+- It keeps the lineage with the new site, so it survives export, import and later remixes. When that site is offered for remixing in turn, the sender adds its own entry to the end.
+- When the last license is ShareAlike, the new site's license is that license and can't be changed while it is.
+- It shows the lineage wherever the site is managed, and every published copy of the site carries an attribution notice built from it.
+- Keeping the lineage and the notice is part of every Workbench, not of the plugin that offers sites for remixing, so attribution isn't lost when a remix lands somewhere without that plugin.
+
+The lineage is what the sender says. It honors the terms the sender declares; it is not a security control, and the site still goes through the Workbench's own import.
+
 ## Trust
 
 A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.json)) is a signed list of Kit suppliers its publisher certifies. It uses the same format and signature as Waypoint trust lists (Ed25519 over RFC 8785 canonical JSON, see https://github.com/haxtheweb/waypoint-schema), and each HAX install chooses which lists it trusts.
@@ -107,11 +149,12 @@ A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.j
 - **Custom code is announced.** A Kit with `customCode` is named as carrying its own code before it is accepted.
 - **Names can't be borrowed.** Supplier details are shown only from a definition on the sender's own origin.
 - **Nothing is imported as it arrived.** Every site goes through the Workbench's own import, which checks it against the HAX site schema and sanitizes it.
+- **Attribution travels with the site.** A Workbench keeps a remix's lineage with the site and publishes an attribution notice from it; ShareAlike and NoDerivatives terms in it are kept.
 - **File Kits run no code at install.** A pack is declarative; plugins it asks for are only the ones the Workbench already offers or the person approves.
 
 ## Versioning
 
-`kitSupplier` and the handoff `version` are major versions. Within a major version, changes only add optional fields or new enum values (`kit` in `offer` is one); a Workbench **must** ignore what it doesn't recognize. A change that would break existing senders or definitions is a new major version.
+`kitSupplier` and the handoff `version` are major versions. Within a major version, changes only add optional fields or new enum values (`kit` and `lineage` in `offer` are two); a Workbench **must** ignore what it doesn't recognize. A change that would break existing senders or definitions is a new major version.
 
 ## Becoming a Kit supplier
 

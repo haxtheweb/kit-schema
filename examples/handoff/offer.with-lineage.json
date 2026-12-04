@@ -1,0 +1,40 @@
+{
+  "protocol": "hax-handoff",
+  "version": 1,
+  "type": "offer",
+  "generator": {
+    "name": "Remix this site",
+    "url": "https://cc.example.org/web-101/"
+  },
+  "title": "Intro to the Web, community college edition",
+  "format": "haxcms-zip",
+  "size": 1204551,
+  "kit": {
+    "supplier": "https://cc.example.org/.well-known/kit-supplier.json",
+    "id": "web-101"
+  },
+  "lineage": [
+    {
+      "title": "Intro to the Web",
+      "source": "https://course.example.edu/intro-to-the-web/",
+      "author": { "name": "Example University", "url": "https://example.edu/" },
+      "license": {
+        "id": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "modified": false,
+      "date": "2026-09-01"
+    },
+    {
+      "title": "Intro to the Web, community college edition",
+      "source": "https://cc.example.org/web-101/",
+      "author": { "name": "A. Teacher" },
+      "license": {
+        "id": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "modified": true,
+      "date": "2026-11-20"
+    }
+  ]
+}

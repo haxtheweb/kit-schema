@@ -64,6 +64,10 @@
               },
               "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" }
             }
+          },
+          "lineage": {
+            "description": "Optional. Sent when the site is offered for remixing: where it came from, oldest first, ending with the sending site. The last entry's source must be on the sender's own origin. See SPEC.md, Lineage.",
+            "$ref": "https://raw.githubusercontent.com/haxtheweb/kit-schema/main/schemas/lineage.schema.json"
           }
         },
         "additionalProperties": false
@@ -116,7 +120,8 @@
               "not-a-zip",
               "invalid-site",
               "timeout",
-              "import-failed"
+              "import-failed",
+              "license-forbids-remix"
             ]
           }
         },

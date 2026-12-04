@@ -1,6 +1,6 @@
 {
   "name": "@haxtheweb/kit-schema",
-  "version": "0.1.0",
+  "version": "26.12.0",
   "description": "Kit spec: JSON schemas and examples for Kit suppliers and the Open in HAX handoff",
   "license": "Apache-2.0",
   "type": "module",

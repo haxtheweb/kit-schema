@@ -19,7 +19,7 @@ Both kinds are listed the same way, in a supplier definition.
 
 ## The supplier definition
 
-A supplier serves one definition at `https://<supplier>/.well-known/kit-supplier`, validated by [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json), as `application/json` with `Access-Control-Allow-Origin: *`. Examples are in [`examples/suppliers/`](examples/suppliers/).
+A supplier serves one definition at `https://<supplier>/.well-known/kit-supplier.json`, validated by [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json), as `application/json` with `Access-Control-Allow-Origin: *`. The `.json` on the address is deliberate: static hosts such as GitHub Pages pick the content type from the extension and can't set headers, so a definition with no extension would be served as a download. Examples are in [`examples/suppliers/`](examples/suppliers/).
 
 | Field          | Required | What it holds                                                                                                                                                                                          |
 | -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -159,6 +159,6 @@ A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.j
 ## Becoming a Kit supplier
 
 1. Build your Kit: a hosted service using Open in HAX (the `hax-site-generator` skill in https://github.com/haxtheweb/praw walks through one), or a pack.
-2. Serve a definition that validates against [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json) at `/.well-known/kit-supplier`, with a square logo.
+2. Serve a definition that validates against [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json) at `/.well-known/kit-supplier.json`, with a square logo.
 3. Send `kit` in your `offer` (the `kit` option of `openInHax`).
 4. To be certified, ask a list's publisher (hax.cloud, or your organization) to add you.

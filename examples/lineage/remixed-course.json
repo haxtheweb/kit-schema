@@ -8,7 +8,7 @@
       "url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     "kit": {
-      "supplier": "https://course.example.edu/.well-known/kit-supplier",
+      "supplier": "https://course.example.edu/.well-known/kit-supplier.json",
       "id": "intro-to-the-web"
     },
     "modified": false,
@@ -27,7 +27,7 @@
       "url": "https://creativecommons.org/licenses/by-sa/4.0/"
     },
     "kit": {
-      "supplier": "https://cc.example.org/.well-known/kit-supplier",
+      "supplier": "https://cc.example.org/.well-known/kit-supplier.json",
       "id": "web-101"
     },
     "modified": true,

@@ -3,13 +3,13 @@
 The Kit spec, its JSON schemas and examples. A **Kit** is a starting point for a HAX site; a **Kit supplier** makes them, like the [GeoCities Generator](https://geocities-generator.net/). With this spec a supplier can tell HAX who it is, what its Kits do and where they're certified, so HAX can show that before anyone accepts a Kit.
 
 - **[SPEC.md](SPEC.md)**: the spec, version 1: hosted and file Kits, the supplier definition, capabilities, the Open in HAX handoff protocol, lineage for remixed sites, and trust.
-- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier`, every handoff message, lineage, and trust lists.
+- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier.json`, every handoff message, lineage, and trust lists.
 - **[examples/](examples/)**: the GeoCities Generator and a campus that hands out brand Kits, every handoff message, and a signed trust list.
 - **[tests/invalid/](tests/invalid/)**: definitions and messages that must be rejected.
 
 ## The short version
 
-A supplier serves a definition at `/.well-known/kit-supplier` and names it when it hands a site to HAX:
+A supplier serves a definition at `/.well-known/kit-supplier.json` and names it when it hands a site to HAX:
 
 ```js
 import { openInHax } from "https://browser.hax.cloud/open-in-hax.js";
@@ -18,7 +18,7 @@ await openInHax({
   title: "My homepage",
   generator: { name: "My generator", url: location.href },
   kit: {
-    supplier: location.origin + "/.well-known/kit-supplier",
+    supplier: location.origin + "/.well-known/kit-supplier.json",
     id: "homepage",
   },
 });

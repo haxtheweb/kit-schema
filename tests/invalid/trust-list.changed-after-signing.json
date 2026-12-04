@@ -5,16 +5,16 @@
     "name": "Sample Campus",
     "machineName": "example.edu",
     "url": "https://example.edu/",
-    "key": "b56_97sCBWIIeoG1RSnLwC8ca4W6uBvOnNv7psAwanA"
+    "key": "TJTHlCBFNwHDgOu3iuACOvR_ecry-VqMZY0kamsI0QU"
   },
   "issued": "2026-12-03T00:00:00Z",
   "expires": "2028-12-03T00:00:00Z",
   "entries": [
     {
       "machineName": "kits.example.edu",
-      "definition": "https://kits.example.edu/.well-known/kit-supplier",
+      "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
       "sha256": "d350b55720828be703aa063f8e8b58034b7f592f6fa1c013786ee2a8806902d8"
     }
   ],
-  "signature": "1E_omNbgTIyoGJwVd563cXN7SUM6x_u_-Woa1cS5FyRfeYjTWvawnfxNoGgwDfl2acD0jUifAmtikfQfHk2XCg"
+  "signature": "e6ICZtbaD0iS6GdMoCLjlqdhZri5jcl7FW081Iq4q3uUn3cQkLadWoepsKC4VRVvUOraaZU2ii-5niCdWIL8AA"
 }

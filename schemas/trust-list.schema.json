@@ -57,7 +57,7 @@
             "type": "string"
           },
           "definition": {
-            "description": "Where the supplier definition is served (/.well-known/kit-supplier on its origin). Certification covers that origin.",
+            "description": "Where the supplier definition is served (/.well-known/kit-supplier.json on its origin). Certification covers that origin.",
             "type": "string",
             "format": "uri"
           },

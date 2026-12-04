@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/haxtheweb/kit-schema/main/schemas/lineage.schema.json",
   "title": "Kit lineage",
-  "description": "Where a remixed site came from: one entry per published version it was built on, oldest first. The last entry is the site that was offered. A Workbench keeps it with the site and builds the attribution notice from it. See SPEC.md, Lineage.",
+  "description": "Where a remixed site came from: one entry per published version it was built on, oldest first. The last entry is the site that was offered. Metadata only: it never carries the original Kit, skeleton or package. A Workbench keeps it with the site and builds the attribution notice from it. See SPEC.md, Lineage.",
   "type": "array",
   "minItems": 1,
   "maxItems": 100,
@@ -72,6 +72,10 @@
             },
             "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" }
           }
+        },
+        "generator": {
+          "description": "Optional. How that version was offered: the tool or service, the same shape as generator in an offer.",
+          "$ref": "#/$defs/party"
         },
         "modified": {
           "description": "Whether that version changed the one before it. The first entry is the original, so it is false there.",

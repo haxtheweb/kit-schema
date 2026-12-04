@@ -87,28 +87,30 @@ Rules for `kit`:
 
 ## Lineage
 
-Any site can be offered as a Kit for others to remix, like a "Remix this site" button in its footer. A remix carries its **lineage**: where it came from, who made each version and under which license. That's what Creative Commons attribution asks for (title, author, source, license, and whether it was changed), so a Workbench can show it and credit it without anyone writing it by hand.
+Any site can be offered as a Kit for others to remix, like a "Remix this site" button in its footer. A remix carries its **lineage**: where each version came from, when, from whom, how it was made and under which license. That's what Creative Commons attribution asks for (title, author, source, license, and whether it was changed), so a Workbench can show it and credit it without anyone writing it by hand.
 
 A lineage is validated by [`schemas/lineage.schema.json`](schemas/lineage.schema.json); an example is in [`examples/lineage/`](examples/lineage/). It is a list of entries, oldest first, one for each published version the site was built on:
 
-| Field         | Required | What it holds                                                                   |
-| ------------- | -------- | ------------------------------------------------------------------------------- |
-| `title`       | Yes      | The title of that version.                                                      |
-| `source`      | Yes      | Where that version was published.                                               |
-| `author`      | Yes      | Who owns it and is credited: `name`, and optionally `url`.                      |
-| `license`     | Yes      | `id`, an SPDX identifier such as `CC-BY-SA-4.0`, and `url`, the license itself. |
-| `modified`    | Yes      | Whether it changed the version before it. `false` for the first entry.          |
-| `date`        | Yes      | When that version was offered.                                                  |
-| `assembledBy` | No       | Who made it into a Kit, when that isn't the author: `name`, optionally `url`.   |
-| `kit`         | No       | The Kit it was offered as, the same shape as `kit` in an `offer`.               |
+| Field         | Required | What it holds                                                                         |
+| ------------- | -------- | ------------------------------------------------------------------------------------- |
+| `title`       | Yes      | The title of that version.                                                            |
+| `source`      | Yes      | Where that version was published.                                                     |
+| `author`      | Yes      | Who owns it and is credited: `name`, and optionally `url`.                            |
+| `license`     | Yes      | `id`, an SPDX identifier such as `CC-BY-SA-4.0`, and `url`, the license itself.       |
+| `modified`    | Yes      | Whether it changed the version before it. `false` for the first entry.                |
+| `date`        | Yes      | When that version was offered.                                                        |
+| `assembledBy` | No       | Who made it into a Kit, when that isn't the author: `name`, optionally `url`.         |
+| `kit`         | No       | The Kit it was offered as, the same shape as `kit` in an `offer`.                     |
+| `generator`   | No       | How it was offered: the tool or service, the same shape as `generator` in an `offer`. |
 
 ### Rules a lineage keeps
 
 - The first entry is the original, so its `modified` is `false`.
 - Nothing follows an entry whose license allows no derivatives (an `ND` license).
-- An entry that follows a ShareAlike (`SA`) license has the same license `id`.
 
-`npm test` checks these for every lineage in this repository.
+`npm test` checks these for every lineage in this repository. ShareAlike (`SA`) isn't a lineage rule: a Workbench communicates it instead (below).
+
+A lineage is **metadata only**: addresses, names, ids and dates. It never carries the original Kit, its skeleton or any package, and nothing in it is fetched or run when it's read.
 
 ### Offering a site for remixing
 
@@ -120,8 +122,8 @@ A lineage is validated by [`schemas/lineage.schema.json`](schemas/lineage.schema
 
 - It shows the last entry's author and license in the dialog that asks the person, beside the sender's origin.
 - It refuses an offer whose lineage breaks a rule above, or whose last license allows no derivatives, with `license-forbids-remix`, before taking the payload.
-- It keeps the lineage with the new site, so it survives export, import and later remixes. When that site is offered for remixing in turn, the sender adds its own entry to the end.
-- When the last license is ShareAlike, the new site's license is that license and can't be changed while it is.
+- It keeps the lineage with the new site, so it survives export, import and later remixes. When that site is offered for remixing in turn, the sender adds its own entry to the end. HAXcms keeps it in the site's public `_config` folder, which is published with the site and comes along when it's cloned (https://github.com/haxtheweb/issues/issues/3447).
+- When any entry's license is ShareAlike, it tells the person that the remix must be shared under the same license, with attribution: in the dialog that asks them, and again when they change the site's license or publish it.
 - It shows the lineage wherever the site is managed, and every published copy of the site carries an attribution notice built from it.
 - Keeping the lineage and the notice is part of every Workbench, not of the plugin that offers sites for remixing, so attribution isn't lost when a remix lands somewhere without that plugin.
 
@@ -149,7 +151,7 @@ A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.j
 - **Custom code is announced.** A Kit with `customCode` is named as carrying its own code before it is accepted.
 - **Names can't be borrowed.** Supplier details are shown only from a definition on the sender's own origin.
 - **Nothing is imported as it arrived.** Every site goes through the Workbench's own import, which checks it against the HAX site schema and sanitizes it.
-- **Attribution travels with the site.** A Workbench keeps a remix's lineage with the site and publishes an attribution notice from it; ShareAlike and NoDerivatives terms in it are kept.
+- **Attribution travels with the site.** A Workbench keeps a remix's lineage with the site and publishes an attribution notice from it; NoDerivatives is refused and ShareAlike is communicated. A lineage is metadata only and never carries the original Kit or package.
 - **File Kits run no code at install.** A pack is declarative; plugins it asks for are only the ones the Workbench already offers or the person approves.
 
 ## Versioning

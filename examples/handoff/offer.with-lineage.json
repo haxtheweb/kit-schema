@@ -34,7 +34,11 @@
         "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
       "modified": true,
-      "date": "2026-11-20"
+      "date": "2026-11-20",
+      "generator": {
+        "name": "Remix this site",
+        "url": "https://cc.example.org/web-101/"
+      }
     }
   ]
 }

@@ -31,6 +31,10 @@
       "id": "web-101"
     },
     "modified": true,
-    "date": "2026-11-20"
+    "date": "2026-11-20",
+    "generator": {
+      "name": "Remix this site",
+      "url": "https://cc.example.org/web-101/"
+    }
   }
 ]

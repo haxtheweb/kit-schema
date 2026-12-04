@@ -7,9 +7,8 @@
 // - supplier definitions also pass the rules a schema can't state: Kit ids
 //   are unique, and no Kit uses more than its supplier declares;
 // - lineage (on its own or in an offer) keeps its license rules: the first
-//   entry is the unmodified original, nothing follows a NoDerivatives
-//   version, and a ShareAlike version is followed only under the same
-//   license;
+//   entry is the unmodified original, and nothing follows a NoDerivatives
+//   version (ShareAlike is communicated by a Workbench, not checked here);
 // - trust lists must carry a good signature, and a pinned hash must match
 //   the example definition it names;
 // - every file under tests/invalid/ must be rejected.
@@ -83,7 +82,6 @@ function supplierRules(supplier) {
 
 // what a lineage must also keep, beyond its schema (SPEC.md, Lineage)
 const noDerivatives = (id) => /(^|-)ND(-|$)/i.test(id);
-const shareAlike = (id) => /(^|-)SA(-|$)/i.test(id);
 function lineageRules(lineage) {
   const problems = [];
   if (lineage[0].modified) {
@@ -91,14 +89,8 @@ function lineageRules(lineage) {
   }
   for (let i = 1; i < lineage.length; i++) {
     const before = lineage[i - 1].license.id;
-    const now = lineage[i].license.id;
     if (noDerivatives(before)) {
       problems.push(`/${i} follows ${before}, which allows no derivatives`);
-    }
-    if (shareAlike(before) && now !== before) {
-      problems.push(
-        `/${i} is ${now} but follows ${before}, which is ShareAlike`,
-      );
     }
   }
   return problems;

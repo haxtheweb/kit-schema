@@ -1,0 +1,33 @@
+{
+  "protocol": "hax-handoff",
+  "version": 1,
+  "type": "offer",
+  "generator": { "name": "x", "url": "https://x.example/" },
+  "title": "t",
+  "format": "haxcms-zip",
+  "size": 10,
+  "lineage": [
+    {
+      "title": "t",
+      "source": "https://a.example/",
+      "author": { "name": "a" },
+      "license": {
+        "id": "CC-BY-NC-ND-4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      },
+      "modified": false,
+      "date": "2026-01-01"
+    },
+    {
+      "title": "t",
+      "source": "https://x.example/",
+      "author": { "name": "x" },
+      "license": {
+        "id": "CC-BY-NC-ND-4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      },
+      "modified": true,
+      "date": "2026-02-01"
+    }
+  ]
+}

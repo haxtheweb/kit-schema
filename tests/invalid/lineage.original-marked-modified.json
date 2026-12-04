@@ -1,0 +1,13 @@
+[
+  {
+    "title": "t",
+    "source": "https://a.example/",
+    "author": { "name": "a" },
+    "license": {
+      "id": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "modified": true,
+    "date": "2026-01-01"
+  }
+]

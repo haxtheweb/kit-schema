@@ -1,0 +1,24 @@
+[
+  {
+    "title": "t",
+    "source": "https://a.example/",
+    "author": { "name": "a" },
+    "license": {
+      "id": "CC-BY-ND-4.0",
+      "url": "https://creativecommons.org/licenses/by-nd/4.0/"
+    },
+    "modified": false,
+    "date": "2026-01-01"
+  },
+  {
+    "title": "t",
+    "source": "https://a.example/",
+    "author": { "name": "a" },
+    "license": {
+      "id": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "modified": true,
+    "date": "2026-02-01"
+  }
+]

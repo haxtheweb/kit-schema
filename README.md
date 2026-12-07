@@ -1,5 +1,10 @@
 # kit-schema
 
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![CI](https://github.com/haxtheweb/kit-schema/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/haxtheweb/kit-schema/actions/workflows/ci.yml?query=branch%3Amain)
+[![Published on npm](https://img.shields.io/npm/v/@haxtheweb/kit-schema?style=flat)](https://www.npmjs.com/package/@haxtheweb/kit-schema)
+[![License](https://img.shields.io/github/license/haxtheweb/kit-schema)](https://github.com/haxtheweb/kit-schema/blob/main/LICENSE)
+
 The Kit spec, its JSON schemas and examples. A **Kit** is a starting point for a HAX site; a **Kit supplier** makes them, like the [GeoCities Generator](https://geocities-generator.net/). With this spec a supplier can tell HAX who it is, what its Kits do and where they're certified, so HAX can show that before anyone accepts a Kit.
 
 - **[SPEC.md](SPEC.md)**: the spec, version 1: hosted and file Kits, the supplier definition, capabilities, the Open in HAX handoff protocol, lineage for remixed sites, and trust.

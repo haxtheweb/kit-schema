@@ -5,7 +5,7 @@
     "name": "Sample Campus",
     "machineName": "example.edu",
     "url": "https://example.edu/",
-    "key": "TJTHlCBFNwHDgOu3iuACOvR_ecry-VqMZY0kamsI0QU"
+    "key": "Azrn-cerOeLO83tGJYRkKqz8TTlciP5IEtrN0OSw0FE"
   },
   "issued": "2026-12-03T00:00:00Z",
   "expires": "2027-12-03T00:00:00Z",
@@ -13,8 +13,8 @@
     {
       "machineName": "kits.example.edu",
       "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
-      "sha256": "d350b55720828be703aa063f8e8b58034b7f592f6fa1c013786ee2a8806902d8"
+      "sha256": "9195e56fbfa7483d26158b8467eec5a084eaefd9efc89d52344047aea2ffd137"
     }
   ],
-  "signature": "e6ICZtbaD0iS6GdMoCLjlqdhZri5jcl7FW081Iq4q3uUn3cQkLadWoepsKC4VRVvUOraaZU2ii-5niCdWIL8AA"
+  "signature": "S_C2C6h8Hw__I8DKeXkrnEhN6UgEm6Y9jeX3e6ruJiQHAedPdBuFa3eG5-QeXqiqO3LLYbRBNpQC8wgfh-kpCA"
 }

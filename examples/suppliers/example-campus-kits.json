@@ -30,6 +30,10 @@
       "screenshot": "https://kits.example.edu/department.png",
       "kind": "file",
       "url": "https://kits.example.edu/packs/department-kit.zip",
+      "waypoints": [
+        { "waypoint": "sites.example.edu#archive", "default": "locked" },
+        { "waypoint": "sites.example.edu#course", "default": "on" }
+      ],
       "includes": {
         "theme": "polaris-flex-theme",
         "customCode": false,

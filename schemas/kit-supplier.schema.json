@@ -25,6 +25,22 @@
     }
   },
   "$defs": {
+    "waypointDefault": {
+      "type": "object",
+      "required": ["waypoint", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "waypoint": {
+          "description": "The Waypoint, named <supplier machineName>#<id> as in the Waypoint spec, for example sites.example.edu#archive.",
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?#[a-z0-9][a-z0-9-]{0,62}$"
+        },
+        "default": {
+          "description": "locked: set up for every site made from this Kit, and the owner can't untick it. on: ticked to start with, and the owner can untick it. Neither ever launches a site by itself.",
+          "enum": ["locked", "on"]
+        }
+      }
+    },
     "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
     "urlOrNull": { "oneOf": [{ "$ref": "#/$defs/url" }, { "type": "null" }] },
     "machineName": {
@@ -125,6 +141,12 @@
         "url": {
           "description": "hosted: where people start the Kit. file: where the pack is downloaded.",
           "$ref": "#/$defs/url"
+        },
+        "waypoints": {
+          "description": "Waypoints this Kit asks for by default, shown as \"Set by this Kit\". A Workbench honours them only when it trusts this supplier and allows the Waypoint; otherwise it ignores them. See SPEC.md.",
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/waypointDefault" }
         },
         "includes": {
           "type": "object",

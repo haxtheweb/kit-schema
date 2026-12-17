@@ -2,7 +2,8 @@
 //
 // - every example under examples/ must be valid (examples/suppliers/ use
 //   kit-supplier, examples/handoff/ use handoff-message, examples/trust-lists/
-//   use trust-list, examples/lineage/ use lineage; under tests/invalid/ a
+//   use trust-list or trust-list-2 by their trustList, examples/lineage/ use
+//   lineage; under tests/invalid/ a
 //   file's name before the first dot picks its schema);
 // - supplier definitions also pass the rules a schema can't state: Kit ids
 //   are unique, and no Kit uses more than its supplier declares;
@@ -10,6 +11,8 @@
 //   entry is the unmodified original, and nothing follows a NoDerivatives
 //   version (ShareAlike is communicated by a Workbench, not checked here);
 // - trust lists must carry a good signature, and a pinned hash must match
+//   the example definition it names (a version 2 list is checked against the
+//   test-only example root in tests/trust-vectors/keys.json);
 //   the example definition it names;
 // - every file under tests/invalid/ must be rejected.
 //
@@ -20,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { definitionHash, verifyTrustList } from "./canonical.mjs";
+import { verify as verifyTrustList2 } from "./verify-trust-list.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -126,6 +130,33 @@ function check(value, schemaName) {
   if (schemaName === "handoff-message" && value.lineage) {
     return lineageRules(value.lineage).map((problem) => `/lineage${problem}`);
   }
+  if (schemaName === "trust-list-2") {
+    const { exampleRoot } = read(
+      path.join(root, "tests/trust-vectors/keys.json"),
+    );
+    const result = verifyTrustList2(value, {
+      root: exampleRoot,
+      now: value.issued,
+    });
+    if (!result.ok) {
+      return [
+        `refused: ${result.error}${result.role ? ` (${result.role})` : ""}`,
+      ];
+    }
+    for (const entry of value.certify.entries) {
+      const supplier = suppliersByMachineName.get(entry.machineName);
+      if (
+        entry.type === "kit-supplier" &&
+        entry.sha256 &&
+        supplier &&
+        definitionHash(supplier) !== entry.sha256
+      ) {
+        problems.push(
+          `${entry.machineName}: sha256 does not match the definition`,
+        );
+      }
+    }
+  }
   if (schemaName === "trust-list") {
     let good = false;
     try {
@@ -163,7 +194,13 @@ let failed = 0;
 let passed = 0;
 for (const [dir, schemaName] of Object.entries(dirs)) {
   for (const { name, file } of list(dir)) {
-    const problems = check(read(file), schemaName);
+    const value = read(file);
+    const problems = check(
+      value,
+      schemaName === "trust-list" && value.trustList === 2
+        ? "trust-list-2"
+        : schemaName,
+    );
     if (problems.length) {
       failed += 1;
       console.error(`FAIL ${dir}/${name} should be valid:`);

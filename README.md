@@ -7,10 +7,11 @@
 
 The Kit spec, its JSON schemas and examples. A **Kit** is a starting point for a HAX site; a **Kit supplier** makes them, like the [GeoCities Generator](https://geocities-generator.net/). With this spec a supplier can tell HAX who it is, what its Kits do and where they're certified, so HAX can show that before anyone accepts a Kit.
 
-- **[SPEC.md](SPEC.md)**: the spec, version 1: hosted and file Kits, the supplier definition, capabilities, the Open in HAX handoff protocol, lineage for remixed sites, and trust.
-- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier.json`, every handoff message, lineage, and trust lists.
-- **[examples/](examples/)**: the GeoCities Generator and a campus that hands out brand Kits, every handoff message, and a signed trust list.
+- **[SPEC.md](SPEC.md)**: the spec, version 1: hosted and file Kits, the supplier definition, capabilities, the Open in HAX handoff protocol, lineage for remixed sites, and trust (trust list version 2, shared with the Waypoint spec).
+- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier.json`, every handoff message, lineage, and trust lists (versions 1 and 2).
+- **[examples/](examples/)**: the GeoCities Generator and a campus that hands out brand Kits, every handoff message, and signed trust lists (versions 1 and 2, signed with throwaway keys).
 - **[tests/invalid/](tests/invalid/)**: definitions and messages that must be rejected.
+- **[tests/trust-vectors/](tests/trust-vectors/)**: trust list version 2 test vectors, the same in kit-schema and waypoint-schema, for the Node and PHP backends and Make to check against.
 
 ## The short version
 

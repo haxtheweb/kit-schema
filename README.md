@@ -11,7 +11,7 @@ The Kit spec, its JSON schemas and examples. A **Kit** is a starting point for a
 - **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier definition served at `/.well-known/kit-supplier.json`, every handoff message, lineage, and trust lists (versions 1 and 2).
 - **[examples/](examples/)**: the GeoCities Generator and a campus that hands out brand Kits, every handoff message, and signed trust lists (versions 1 and 2, signed with throwaway keys).
 - **[tests/invalid/](tests/invalid/)**: definitions and messages that must be rejected.
-- **[tests/trust-vectors/](tests/trust-vectors/)**: trust list version 2 test vectors, the same in kit-schema and waypoint-schema, for the Node and PHP backends and Make to check against.
+- **[tests/trust-vectors/](tests/trust-vectors/)**: trust list version 2 test vectors, the same in kit-schema and waypoint-schema, for the Node and PHP backends and Make to check against. [`tests/trust-shared.sha256`](tests/trust-shared.sha256) lists every shared file with its SHA-256, and `npm test` fails when a copy drifts.
 
 ## The short version
 

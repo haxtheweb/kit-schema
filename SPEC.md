@@ -24,10 +24,12 @@ A supplier serves one definition at `https://<supplier>/.well-known/kit-supplier
 | Field          | Required | What it holds                                                                                                                                                                                                                                  |
 | -------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kitSupplier`  | Yes      | The spec's major version, `1`.                                                                                                                                                                                                                 |
-| `identity`     | Yes      | `name`, `machineName` (usually the domain), `owner`, and optionally `description`, `icon` (a square logo on the supplier's origin), `author`, `url`, `source` (its code), `terms`, `privacy`, `plans`.                                         |
+| `identity`     | Yes      | `name`, `machineName` (usually the domain), `owner`, and optionally `description`, `icon` (a square logo on the supplier's origin), `author`, `url`, `source` (its code), `terms`, `privacy`, `plans`, `keys` (see below).                     |
 | `capabilities` | Yes      | What its Kits can do. See below.                                                                                                                                                                                                               |
 | `cost`         | Yes      | `free`, `free-with-upgrades` or `paid`. Never a price.                                                                                                                                                                                         |
 | `kits`         | Yes      | The Kits it offers: `id`, `name`, `kind` (`hosted` or `file`), `url` (where to start, or where the pack downloads), `includes`, and optionally `description`, `icon`, `screenshot`, `waypoints` (see [Waypoint defaults](#waypoint-defaults)). |
+
+**Keys.** `identity.keys` optionally lists the supplier's public Ed25519 keys, spelled as in [trust list version 2](#trust-list-version-2) (raw 32 bytes, base64url, one spelling only), so a list publisher can find them. These keys are **never trusted on their own**: only a key pinned on a trust list the install trusts counts. A Workbench never shows a Kit as signed by its supplier, or certified, because of a key in the supplier's own file. Listing a new key here is how a supplier announces a rotation; it takes effect only once a list pins it. [`examples/suppliers/example-kits-with-keys.json`](examples/suppliers/example-kits-with-keys.json) lists two.
 
 ### Capabilities
 
@@ -153,6 +155,7 @@ A **trust list** is a signed list of what its publisher certifies: suppliers of 
 | A Kit signed by a supplier a trusted list certifies | From a certified supplier: by hax.cloud, or for that organization's people |
 | A certification taken back for policy               | A warning a super admin can override; each override is logged              |
 | Anything signed by a key revoked for compromise     | Blocked, with no override                                                  |
+| A file Kit whose hash is revoked as malicious       | Blocked, with no override                                                  |
 | A supplier on no list the install trusts            | Not certified: shown with its address, no extra limits                     |
 
 A supplier is trusted for its [Waypoint defaults](#waypoint-defaults) only when its Kits show as HAX approved or from a certified supplier. A revoked or blocked supplier isn't trusted for them.
@@ -175,27 +178,28 @@ Each role has a `threshold`: how many different keys must sign. One online key m
 
 **Entries in `certify`:**
 
-- **A supplier**, one entry per kind it serves: `type` is `kit-supplier`, `plugin-supplier`, `theme-supplier`, `waypoint-supplier` or `cdn-supplier`. It names the supplier's `machineName`, its pinned public `keys`, and the `definition` address of its supplier file (required for Kit and Waypoint suppliers, which have one). `sha256` optionally pins one exact version of that file. A Kit supplier may list other `origins` where its hosted Kits run.
+- **A supplier**, one entry per kind it serves: `type` is `kit-supplier`, `plugin-supplier`, `theme-supplier`, `waypoint-supplier`, `lab-supplier` or `cdn-supplier`. It names the supplier's `machineName`, its pinned public `keys`, and the `definition` address of its supplier file (required for Kit, Waypoint and lab suppliers, which have one: `/.well-known/kit-supplier.json`, `/.well-known/waypoint-supplier.json` or `/.well-known/lab-supplier.json`). A lab supplier is defined by the lab spec (https://github.com/haxtheweb/lab-schema). `sha256` optionally pins one exact version of that file. A Kit supplier may list other `origins` where its hosted Kits run.
 - **A single Waypoint** (`type: "waypoint"`): its `machineName`, `definition` and the `sha256` of its definition, as in version 1.
 - **A HAX approved Kit** (`type: "kit"`): the `supplier` whose key signs it, the Kit's `id`, and the `sha256` of the pack file's bytes exactly as downloaded.
 
-**Entries in `revoke`:** a `key`, with `reason` `compromise` or `policy`; a supplier's certification for one kind (`type` as above, `machineName`), always `policy`; or a `kit` or `waypoint` hash, always `policy`. Each may carry a plain `note` for the admin.
+**Entries in `revoke`:** a `key`, with `reason` `compromise` or `policy`; a supplier's certification for one kind (`type` as above, `machineName`), always `policy`; or a `kit` or `waypoint` hash, with `reason` `policy` or `malicious`. Each may carry a plain `note` for the admin.
 
 **Signatures.** Each signature is `{ keyId, sig }`. `sig` is Ed25519, base64url, over the RFC 8785 canonical JSON of `{ "trustList": 2, "publisher": <publisher.machineName>, "role": <role>, "signed": <the part without its signatures> }`. For the timestamp the part is the whole list without `signatures` and `$schema`. Naming the role and the publisher keeps a signature from being moved to another part or another list. `keyId` is the SHA-256, in hex, of the raw 32-byte key. Keys and signatures are base64url with no padding and exactly one spelling: unused trailing bits are zero.
 
 #### Rules a Workbench keeps
 
 - **Trust comes from the install, never from the list.** The root keys are the install's own: HAXcms core ships hax.cloud's root key and its separately held next key, and an organization adds its own root. The list's publisher carries no key. The algorithm is always Ed25519, a key is used only from the role's own key set, and a `keyId` is worked out from the key, never taken on trust. Each different key counts once toward a threshold.
-- **Check in this order, and refuse at the first failure:** the version (`unsupported-version`), the shape (`malformed`), a takeover (`bad-takeover`), the root's signatures (`bad-root-signature`) and expiry (`root-expired`), then the `revoke`, timestamp and `certify` signatures (`bad-signature`), the list's expiry (`expired`), versions (`rollback`, `version-reused`) and dropped revocations (`revocation-dropped`). The test vectors use these names.
+- **Check in this order, and refuse at the first failure:** the version (`unsupported-version`), the shape (`malformed`), a takeover (`bad-takeover`), the root's signatures (`bad-root-signature`) and expiry (`root-expired`), then the `revoke`, timestamp and `certify` signatures (`bad-signature`), the list's expiry (`expired`), versions (`rollback`, `version-reused`) and dropped hard blocks (`revocation-dropped`). The test vectors use these names.
 - **Versions only go up.** A Workbench keeps, from the last list it accepted, each part's version and the hash of its contents. It refuses a lower version of the list or of any part, and the same version with different contents. So nobody can serve an older list that is missing a revocation, even with a fresh timestamp.
 - **An expired list can't be checked.** Content still opens, and a custom theme is treated as untrusted. A Workbench keeps the last list it accepted, so a Kit checked against a list that hasn't expired keeps working until that list expires.
 - **A takeover is signed only by the next keys.** The current root's keys never count on one, so a stolen root can't name its own successor. The takeover names a new root, with its own next keys; the install keeps it and checks the rest of the list with it. A takeover that names the root the install already holds needs nothing more.
-- **Supplier keys are pinned.** A key in a supplier's own file counts only if the list pins it. A supplier whose key doesn't match is treated as untrusted. A supplier rotates by having its old key sign the new one and the list pin the new key.
+- **Supplier keys are pinned.** A key in a supplier's own file (`identity.keys`) is never trusted on its own: it counts only if a list the install trusts pins it. A supplier whose key doesn't match is treated as untrusted. A supplier rotates by having its old key sign the new one and the list pin the new key.
 - **Certifying a supplier means trusting its key.** Anything it signs, including a new Kit or version it publishes later, shows as "from a certified supplier". It is made available; the install or the person still turns on what they want, and nothing new turns on by itself. Updates to an installed Kit are accepted only from the key that signed it, or a key that key handed off to.
 - **"HAX approved" is per hash, and a person decides it.** A pack shows "HAX approved" only when its exact `sha256` is a `kit` entry and it carries a good signature from that supplier's pinned key. The hash is checked before anything is unpacked or parsed. A person at HAX reviews the pack and approves it; automated checks run on everything as a backstop, and never approve on their own. A changed pack has a new hash, so it shows only as "from a certified supplier" until it is approved again.
 - **Hosted Kits are trusted only through their supplier.** A hosted Kit is a running service with nothing fixed to hash. It shows at most "from a certified supplier", and only when it runs on its supplier's `definition` origin or one of its pinned `origins`, with the supplier's pinned key.
 - **A key revoked for compromise is a hard block.** Anything it signed is refused on every install, with no override, including an install that trusts the same supplier through its own root. A compromise revocation is never taken back: a later list that leaves one out is refused. The supplier makes a new key and has it pinned again.
-- **A policy revocation is a warning.** It takes back a certification or a "HAX approved" stamp. A super admin can override it, and each override is logged with who did it and when.
+- **A hash revoked as malicious is a hard block too.** A `kit` or `waypoint` revocation with `reason` `malicious` blocks that exact pack or definition on every install, with no override, whoever signed or certified it, even when a list also approves it. It is never taken back: a later list that leaves it out, or makes it `policy`, is refused.
+- **A policy revocation is a warning.** It takes back a certification or a "HAX approved" stamp. A super admin can override it, and each override is logged with who did it and when. A later list may take a policy revocation back.
 - **Revocations reach across lists.** A revocation on any list the install trusts applies to everything the install trusts, whichever list certified it.
 - **Built-in Kits** ship with HAXcms core and are certified because they ship. They need no entry.
 - **Every published version of hax.cloud's list is kept in a public git repository,** so anyone can spot a version that shouldn't exist.
@@ -203,6 +207,8 @@ Each role has a `threshold`: how many different keys must sign. One online key m
 #### Test vectors
 
 [`tests/trust-vectors/`](tests/trust-vectors/) holds valid and refused lists, each with the root, the kept state, the time and the expected answer, and for valid lists what each thing should show as. Both specs carry the same folder. The Node and PHP backends and Make must give the same answers. [`scripts/verify-trust-list.mjs`](scripts/verify-trust-list.mjs) is the reference check the vectors were made with; it is not a runtime library. [`scripts/sign-trust-list.mjs`](scripts/sign-trust-list.mjs) signs a list by role. `npm run trust-vectors` makes the vectors again with new throwaway keys. Their private halves are never written down, and nothing should ever trust them.
+
+**Two copies, one manifest.** The files both specs share (this schema, the reference check, the signer, the vectors and the v2 example) are listed with their SHA-256 in [`tests/trust-shared.sha256`](tests/trust-shared.sha256), the same file in both repositories. `npm test` fails when a local copy doesn't match it. A change to a shared file lands in both repositories in step, with the same manifest (`npm run trust-shared` writes it).
 
 ### Trust list version 1
 
@@ -221,7 +227,8 @@ Version 1 ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.json)) i
 - **Nothing is imported as it arrived.** Every site goes through the Workbench's own import, which checks it against the HAX site schema and sanitizes it.
 - **Attribution travels with the site.** A Workbench keeps a remix's lineage with the site and publishes an attribution notice from it; NoDerivatives is refused and ShareAlike is communicated. A lineage is metadata only and never carries the original Kit or package.
 - **Trust comes from the install.** A trust list is checked with the install's own root keys, never with a key the list or a supplier supplies, and its versions only go up.
-- **A stolen key is blocked everywhere.** Anything signed by a key revoked for compromise is refused on every install, with no override.
+- **A stolen key is blocked everywhere.** Anything signed by a key revoked for compromise is refused on every install, with no override. So is a pack whose hash is revoked as malicious.
+- **A supplier's own keys prove nothing.** A key in `identity.keys` counts only when a trust list the install trusts pins it.
 - **A Kit can only narrow what the install allows.** Its Waypoint defaults apply only from a trusted supplier, only to Waypoints the install allows, and never launch a site by themselves.
 - **File Kits run no code at install.** A pack is declarative; plugins it asks for are only the ones the Workbench already offers or the person approves.
 
@@ -236,4 +243,4 @@ Version 1 ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.json)) i
 1. Build your Kit: a hosted service using Open in HAX (the `hax-site-generator` skill in https://github.com/haxtheweb/praw walks through one), or a pack.
 2. Serve a definition that validates against [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json) at `/.well-known/kit-supplier.json`, with a square logo.
 3. Send `kit` in your `offer` (the `kit` option of `openInHax`).
-4. To be certified, ask a list's publisher (hax.cloud through suppliers.hax.cloud, or your organization) to add you, with your supplier file's address and your public key. Keep your private key to yourself.
+4. To be certified, ask a list's publisher (hax.cloud through suppliers.hax.cloud, or your organization) to add you, with your supplier file's address and your public key. You can also list the key in `identity.keys`. Keep your private key to yourself.

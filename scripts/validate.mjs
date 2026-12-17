@@ -6,14 +6,14 @@
 //   lineage; under tests/invalid/ a
 //   file's name before the first dot picks its schema);
 // - supplier definitions also pass the rules a schema can't state: Kit ids
-//   are unique, and no Kit uses more than its supplier declares;
+//   are unique, no Kit uses more than its supplier declares, and each key in
+//   identity.keys is spelled one way only, as in trust list version 2;
 // - lineage (on its own or in an offer) keeps its license rules: the first
 //   entry is the unmodified original, and nothing follows a NoDerivatives
 //   version (ShareAlike is communicated by a Workbench, not checked here);
 // - trust lists must carry a good signature, and a pinned hash must match
 //   the example definition it names (a version 2 list is checked against the
 //   test-only example root in tests/trust-vectors/keys.json);
-//   the example definition it names;
 // - every file under tests/invalid/ must be rejected.
 //
 // Exits non-zero on any problem. `npm test` runs this.
@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { definitionHash, verifyTrustList } from "./canonical.mjs";
-import { verify as verifyTrustList2 } from "./verify-trust-list.mjs";
+import { isKey, verify as verifyTrustList2 } from "./verify-trust-list.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -57,6 +57,12 @@ for (const { file } of list("examples/suppliers")) {
 // what a supplier definition must also keep, beyond its schema
 function supplierRules(supplier) {
   const problems = [];
+  // a key has one spelling: unused trailing bits are zero
+  for (const key of supplier.identity.keys || []) {
+    if (!isKey(key)) {
+      problems.push(`/identity/keys ${key}: not one Ed25519 key's spelling`);
+    }
+  }
   const can = supplier.capabilities;
   const seen = new Set();
   for (const kit of supplier.kits) {

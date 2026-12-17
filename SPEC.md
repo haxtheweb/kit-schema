@@ -51,7 +51,7 @@ A Kit **may** say where sites made from it go by default, for example "back up t
 
 A Workbench shows these as "Set by this Kit". Rules:
 
-- **The install decides.** A Workbench honours a Kit's defaults only when it trusts the Kit's supplier (see [Trust](#trust)) and the Waypoint is one the install allows. Otherwise it ignores them, and the site starts with the install's own defaults. A Kit can't add a Waypoint the install turned off, or unlock one the install locked.
+- **The install decides.** A Workbench honours a Kit's defaults only when it trusts the Kit's supplier (see [Trust](#trust)) and the Waypoint is one the install allows. Otherwise it ignores them, and the site starts with the install's own defaults. A Kit **can** lock a Waypoint the install left optional, or tick it to start with. The limits run only the other way: a Kit can't add a Waypoint the install turned off, or unlock one the install locked.
 - **Locked never launches by itself.** A locked default is a beam set up for you, such as every site backed up to the campus archive. On a Waypoint that launches, a locked default sets the site up there but doesn't launch it; a person still does.
 - **One entry per Waypoint.** A Kit lists each Waypoint once.
 - **Only defaults.** `waypoints` names Waypoints; it doesn't carry their definitions, addresses or sign-in. The Workbench reads those from the Waypoint's supplier as usual.

@@ -60,6 +60,13 @@ function supplierRules(supplier) {
       problems.push(`/kits ${kit.id}: id is used twice`);
     }
     seen.add(kit.id);
+    const waypoints = new Set();
+    for (const { waypoint } of kit.waypoints || []) {
+      if (waypoints.has(waypoint)) {
+        problems.push(`/kits ${kit.id}: lists ${waypoint} twice`);
+      }
+      waypoints.add(waypoint);
+    }
     const uses = kit.includes;
     if (uses.customCode && !can.customCode.available) {
       problems.push(

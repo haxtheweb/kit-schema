@@ -21,13 +21,13 @@ Both kinds are listed the same way, in a supplier definition.
 
 A supplier serves one definition at `https://<supplier>/.well-known/kit-supplier.json`, validated by [`schemas/kit-supplier.schema.json`](schemas/kit-supplier.schema.json), as `application/json` with `Access-Control-Allow-Origin: *`. The `.json` on the address is deliberate: static hosts such as GitHub Pages pick the content type from the extension and can't set headers, so a definition with no extension would be served as a download. Examples are in [`examples/suppliers/`](examples/suppliers/).
 
-| Field          | Required | What it holds                                                                                                                                                                                          |
-| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `kitSupplier`  | Yes      | The spec's major version, `1`.                                                                                                                                                                         |
-| `identity`     | Yes      | `name`, `machineName` (usually the domain), `owner`, and optionally `description`, `icon` (a square logo on the supplier's origin), `author`, `url`, `source` (its code), `terms`, `privacy`, `plans`. |
-| `capabilities` | Yes      | What its Kits can do. See below.                                                                                                                                                                       |
-| `cost`         | Yes      | `free`, `free-with-upgrades` or `paid`. Never a price.                                                                                                                                                 |
-| `kits`         | Yes      | The Kits it offers: `id`, `name`, `kind` (`hosted` or `file`), `url` (where to start, or where the pack downloads), `includes`, and optionally `description`, `icon`, `screenshot`.                    |
+| Field          | Required | What it holds                                                                                                                                                                                                                                  |
+| -------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kitSupplier`  | Yes      | The spec's major version, `1`.                                                                                                                                                                                                                 |
+| `identity`     | Yes      | `name`, `machineName` (usually the domain), `owner`, and optionally `description`, `icon` (a square logo on the supplier's origin), `author`, `url`, `source` (its code), `terms`, `privacy`, `plans`.                                         |
+| `capabilities` | Yes      | What its Kits can do. See below.                                                                                                                                                                                                               |
+| `cost`         | Yes      | `free`, `free-with-upgrades` or `paid`. Never a price.                                                                                                                                                                                         |
+| `kits`         | Yes      | The Kits it offers: `id`, `name`, `kind` (`hosted` or `file`), `url` (where to start, or where the pack downloads), `includes`, and optionally `description`, `icon`, `screenshot`, `waypoints` (see [Waypoint defaults](#waypoint-defaults)). |
 
 ### Capabilities
 
@@ -41,6 +41,20 @@ Each capability is an object with `available`. A Workbench shows them as a row o
 | `choices`         | Kits ask questions before the site is made.                                                                 |
 
 A Kit's `includes` says what that Kit actually uses: `theme` (a theme HAX ships, by element name, or `custom`), `customCode`, `plugins` and `choices`. A Kit **must not** use more than its supplier declares, and a `custom` theme is always custom code.
+
+### Waypoint defaults
+
+A Kit **may** say where sites made from it go by default, for example "back up to our storage". `waypoints` lists them, each as:
+
+- `waypoint`: the Waypoint, named `<supplier machineName>#<id>` as in the Waypoint spec, for example `sites.example.edu#archive`.
+- `default`: `locked` (set up for every site from this Kit; the owner can't untick it) or `on` (ticked to start with; the owner can untick it).
+
+A Workbench shows these as "Set by this Kit". Rules:
+
+- **The install decides.** A Workbench honours a Kit's defaults only when it trusts the Kit's supplier (see [Trust](#trust)) and the Waypoint is one the install allows. Otherwise it ignores them, and the site starts with the install's own defaults. A Kit **can** lock a Waypoint the install left optional, or tick it to start with. The limits run only the other way: a Kit can't add a Waypoint the install turned off, or unlock one the install locked.
+- **Locked never launches by itself.** A locked default is a beam set up for you, such as every site backed up to the campus archive. On a Waypoint that launches, a locked default sets the site up there but doesn't launch it; a person still does.
+- **One entry per Waypoint.** A Kit lists each Waypoint once.
+- **Only defaults.** `waypoints` names Waypoints; it doesn't carry their definitions, addresses or sign-in. The Workbench reads those from the Waypoint's supplier as usual.
 
 ## Open in HAX
 
@@ -152,6 +166,7 @@ A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.j
 - **Names can't be borrowed.** Supplier details are shown only from a definition on the sender's own origin.
 - **Nothing is imported as it arrived.** Every site goes through the Workbench's own import, which checks it against the HAX site schema and sanitizes it.
 - **Attribution travels with the site.** A Workbench keeps a remix's lineage with the site and publishes an attribution notice from it; NoDerivatives is refused and ShareAlike is communicated. A lineage is metadata only and never carries the original Kit or package.
+- **A Kit can only narrow what the install allows.** Its Waypoint defaults apply only from a trusted supplier, only to Waypoints the install allows, and never launch a site by themselves.
 - **File Kits run no code at install.** A pack is declarative; plugins it asks for are only the ones the Workbench already offers or the person approves.
 
 ## Versioning

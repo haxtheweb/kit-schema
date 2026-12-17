@@ -1,0 +1,46 @@
+{
+  "$schema": "../../schemas/kit-supplier.schema.json",
+  "kitSupplier": 1,
+  "identity": {
+    "name": "Example Course Packs",
+    "machineName": "packs.example.org",
+    "description": "File Kits signed with the supplier's own key. It lists its public keys so a trust list publisher can find them; a key counts only once a trusted list pins it.",
+    "icon": null,
+    "owner": "Example Organization",
+    "author": null,
+    "url": "https://packs.example.org/",
+    "source": null,
+    "terms": null,
+    "privacy": null,
+    "plans": null,
+    "keys": ["hUntQE1jXiz1Gg_9X9Ie3AIoblDXgnAzwiJQa5PjrDt"]
+  },
+  "capabilities": {
+    "buildsInBrowser": {
+      "available": true
+    },
+    "customCode": {
+      "available": false
+    },
+    "plugins": {
+      "available": false
+    },
+    "choices": {
+      "available": true
+    }
+  },
+  "cost": "free",
+  "kits": [
+    {
+      "id": "intro-course",
+      "name": "Intro course",
+      "kind": "file",
+      "url": "https://packs.example.org/packs/intro-course-1.0.0.zip",
+      "includes": {
+        "theme": "clean-one",
+        "customCode": false,
+        "choices": true
+      }
+    }
+  ]
+}
